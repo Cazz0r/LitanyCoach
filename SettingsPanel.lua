@@ -77,7 +77,7 @@ function ns.ShowAbout()
         f.about:SetPoint("TOPLEFT", f.facts, "BOTTOMLEFT", 0, -14)
         f.about:SetWidth(348); f.about:SetJustifyH("LEFT")
         f.about:SetSpacing(3)
-        f.about:SetText("Plays a warning sound when you cast the same heal twice in a row, so you keep Litany of Light's mana return going. It only listens to your own heals. It never casts anything for you.\n\nType /lcoach help for the commands, or /lcoach config for the settings.\n\nReporting a problem: type /lcoach version, then send the version above with what you saw.")
+        f.about:SetText("Plays a warning sound when you cast the same heal twice in a row, so you keep Litany of Light's mana return going. It only listens to your own heals. It never casts anything for you.\n\nType /lcoach help for the commands, or /lcoach config for the settings.\n\nReporting a problem: type /lcoach version, then post what it shows, with what you saw, at github.com/Cazz0r/LitanyCoach/issues or on the Litany Coach page on CurseForge.")
         f.ok = safeCreate("Button", nil, f, "UIPanelButtonTemplate")
         f.ok:SetSize(80, 22)
         f.ok:SetPoint("BOTTOM", f, "BOTTOM", 0, 12)
@@ -186,7 +186,7 @@ local function build()
 
     local sub = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-    sub:SetText("Audible guidance when you repeat your last heal.")
+    sub:SetText("Audible alerts for Litany of Light.")
 
     local y = -64
     local function nextY(h) local cur = y; y = y - (h or 28); return cur end
