@@ -1,6 +1,6 @@
 # Litany Coach
 
-Litany of Light gives you mana back when you cast a heal that is a different spell from your previous heal. Litany Coach tells you, by sound, when you are about to repeat yourself. Think of it as lane-keep assist for healing.
+Litany of Light gives you mana back when you cast a heal that is a different spell from your previous heal. Litany Coach plays an audible alert when your next heal will not trigger it, and an optional chime when it does.
 
 ## How it works
 - Heals are compared by spell name, so Greater Heal rank 1 followed by Greater Heal rank 2 is a repeat.

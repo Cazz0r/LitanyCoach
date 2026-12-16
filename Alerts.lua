@@ -1,5 +1,5 @@
--- Alerts.lua: audible guidance. Plays a warning when you repeat your last heal,
--- like a lane-departure chirp.
+-- Alerts.lua: audible alerts. Plays a warning when you repeat your last heal, and an optional
+-- chime when Litany of Light triggers.
 local ADDON, ns = ...
 
 local SOUND_DIR = "Interface\\AddOns\\" .. ADDON .. "\\Sounds\\"
@@ -7,7 +7,7 @@ local SOUND_DIR = "Interface\\AddOns\\" .. ADDON .. "\\Sounds\\"
 -- Bundled sounds first; client sound kits are fallbacks if a file is missing.
 ns.SOUNDS = {
     { key = "beep",   label = "Double beep (default)", file = SOUND_DIR .. "beep.ogg" },
-    { key = "rumble", label = "Rumble strip",          file = SOUND_DIR .. "rumble.ogg" },
+    { key = "rumble", label = "Low rumble",           file = SOUND_DIR .. "rumble.ogg" },
     { key = "buzz",   label = "Short buzz",            file = SOUND_DIR .. "buzz.ogg" },
     { key = "raid",   label = "Raid warning (client)", kit = "RAID_WARNING" },
     { key = "ping",   label = "Map ping (client)",     kit = "MAP_PING" },
