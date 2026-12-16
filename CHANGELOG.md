@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.2.4
+- Heals are now recognised by spell ID, so the addon works on a game client in any language.
 - The warning's Sound and Timing options grey out while the warning is off. Its Test button keeps working.
 - Your best streak (the most different heals in a row) is remembered, with the date and time you set it, in a Records box at the top right of the settings page, along with your lifetime proc rate. Its Clear button forgets the records (click twice to confirm).
 - New settings page layout: section headings, drop-down lists for the sound, its timing and the sound channel, a Test button for the warning and for the chime, and a tooltip on every setting.

@@ -14,10 +14,24 @@ local Core = {}
 ns.Core = Core
 Core.__index = Core
 
--- Healing spells that take part in Litany, matched by name.
+-- Healing spells that take part in Litany. Each is listed by one spell ID (any rank will do: every rank
+-- has the same name). Main.lua turns the IDs into the spell names in the player's own language.
+Core.HEAL_SPELL_IDS = {
+    2053,       -- Lesser Heal
+    6064,       -- Heal
+    10965,      -- Greater Heal
+    10917,      -- Flash Heal
+    10929,      -- Renew
+    10961,      -- Prayer of Healing
+    1240827,    -- Prayer of Mending
+    1240723,    -- Penance
+    27801,      -- Holy Nova
+}
+
+-- English names, used until the IDs above can be looked up (and if a lookup ever fails).
 Core.DEFAULT_HEALS = {
     "Lesser Heal", "Heal", "Greater Heal", "Flash Heal", "Renew",
-    "Prayer of Healing", "Prayer of Mending", "Circle of Healing", "Penance", "Holy Nova",
+    "Prayer of Healing", "Prayer of Mending", "Penance", "Holy Nova",
 }
 
 -- Channelled heals fire one cast event, then more events for each tick. Only the
@@ -29,6 +43,8 @@ Core.CHANNELS = { ["Penance"] = 3 }
 Core.DUAL_TARGET = { ["Penance"] = true }
 
 local INFLIGHT_TTL = 10 -- seconds before an unfinished cast is forgotten
+
+function Core:AddHeal(name) self.heals[name] = true end
 
 function Core.New(opts)
     opts = opts or {}

@@ -59,6 +59,19 @@ function ns.ResetAll()
     refresh()
 end
 
+-- Looks up the heal spell IDs and teaches the core their names in this client's language. Spell data
+-- can be late at login, so this runs again on the first casts until every ID has resolved.
+local healsResolved = false
+local function resolveHeals()
+    if healsResolved or not core then return end
+    local all = true
+    for _, id in ipairs(ns.Core.HEAL_SPELL_IDS) do
+        local name = spellName(id)
+        if name then core:AddHeal(name) else all = false end
+    end
+    healsResolved = all
+end
+
 local function targetIsHostile(target)
     -- SENT gives the target's name. Treat the cast as hostile only if the current target is an
     -- enemy whose name matches, so a friendly Penance is never ignored by mistake.
@@ -72,6 +85,7 @@ end
 
 local function onSent(unit, target, castGUID, spellID)
     if unit ~= "player" or not active() then return end
+    resolveHeals()
     local name = spellName(spellID)
     local verdict = core:OnSent(name, castGUID, GetTime(), targetIsHostile(target))
     if verdict == "repeat" and ns.db.warnWhen == "sent" and coachingAllowed() then
@@ -153,6 +167,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             ns.InitDB()
             core = ns.Core.New()
             ns.core = core
+            resolveHeals()
             ns.Display.Create()
             ns.MinimapButton.Create()
             ns.BuildSettings()
@@ -165,6 +180,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             ns.ApplyState()
         elseif event == "PLAYER_ENTERING_WORLD" then
             if ns.db then
+                resolveHeals()
                 applyClass()
                 ns.Talents.Refresh()
                 ns.ApplyState()
