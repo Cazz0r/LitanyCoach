@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5
+- The About window now says where to report a problem: the GitHub issues page or the Litany Coach page on CurseForge.
+- The line under the settings page title now reads "Audible alerts for Litany of Light."
+- After updating from 0.2.4, the game may ask you to close and reopen it once. That is only the version number in the addon's file list changing, and nothing is wrong.
+
 ## 0.2.4
 - Heals are now recognised by spell ID, so the addon works on a game client in any language.
 - The warning's Sound and Timing options grey out while the warning is off. Its Test button keeps working.
