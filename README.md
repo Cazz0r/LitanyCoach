@@ -1,9 +1,9 @@
 # Litany Coach
 
-Litany of Light gives you mana back when you cast a heal that is a different spell from your previous heal. Litany Coach plays an audible alert when your next heal will not trigger it, and an optional chime when it does.
+Made for **World of Warcraft Forever**. Litany of Light gives you mana back when you cast a heal that is a different spell from your previous heal. Litany Coach plays an audible alert when your next heal will not trigger it, and an optional chime when it does.
 
 ## How it works
-- Heals are compared by spell name, so Greater Heal rank 1 followed by Greater Heal rank 2 is a repeat.
+- Heals are matched by spell ID and compared by spell name, so Greater Heal rank 1 followed by Greater Heal rank 2 is a repeat.
 - The warning plays when the cast begins, so you can cancel a slow heal. You can change it to play when the cast lands.
 - Damage Penance on an enemy is ignored. Power Word: Shield and other non-heals do not count as heals.
 - Only runs on Priests, and only while Litany of Light is learned in your active talents. Swapping spec is detected for you.
@@ -24,5 +24,8 @@ Options > AddOns > Litany Coach, the minimap button (left-click), or `/lcoach co
 | `/lcoach about` | Who made it, the version and your game details |
 | `/lcoach version` | The addon version, and whether the game needs closing and reopening after an update |
 | `/lcoach data` | State of your saved settings; `data check`, `data restore` and `data reset` |
+
+## Support
+Bug reports and suggestions are welcome as issues at https://github.com/Cazz0r/LitanyCoach/issues. Please include the output of `/lcoach version`. Code contributions are not accepted.
 
 All rights reserved. See LICENSE.txt.
