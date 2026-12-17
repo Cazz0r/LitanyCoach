@@ -353,7 +353,8 @@ local function build()
     header("Display")
     check("Show the panel", "showDisplay", function() ns.ApplyState() end, nil,
         "Shows the small panel with your last heal, procs, repeats and streak.")
-    check("Lock the panel position", "locked", nil, nil, "Stops the panel being dragged. Unlock it to move it.")
+    check("Lock the panel position", "locked", function() ns.Display.ApplyLock() end, nil,
+        "Stops the panel being moved or resized. Unlock it to drag the panel, or to drag its bottom-right corner to resize it.")
     local mm = check("Show the minimap button", nil, nil, nil,
         "Shows or hides the minimap button. Left-click it to open these settings; right-click to turn the addon on or off.")
     mm:SetScript("OnClick", function(self)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6
+- The racial heals Desperate Prayer and Divine Grace now count in your heal chain, so casting one between two of the same heal is not treated as a repeat.
+- Resize the panel by dragging its bottom-right corner. The corner only appears while the panel is unlocked, and the size is remembered.
+- After updating from 0.2.5, the game may ask you to close and reopen it once. That is only the version number in the addon's file list changing, and nothing is wrong.
+
 ## 0.2.5
 - The About window now says where to report a problem: the GitHub issues page or the Litany Coach page on CurseForge.
 - The line under the settings page title now reads "Audible alerts for Litany of Light."

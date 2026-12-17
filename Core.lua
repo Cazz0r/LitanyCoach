@@ -26,12 +26,15 @@ Core.HEAL_SPELL_IDS = {
     1240827,    -- Prayer of Mending
     1240723,    -- Penance
     27801,      -- Holy Nova
+    19240,      -- Desperate Prayer (racial)
+    1277370,    -- Divine Grace (racial)
 }
 
 -- English names, used until the IDs above can be looked up (and if a lookup ever fails).
 Core.DEFAULT_HEALS = {
     "Lesser Heal", "Heal", "Greater Heal", "Flash Heal", "Renew",
     "Prayer of Healing", "Prayer of Mending", "Penance", "Holy Nova",
+    "Desperate Prayer", "Divine Grace",
 }
 
 -- Channelled heals fire one cast event, then more events for each tick. Only the

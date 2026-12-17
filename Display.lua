@@ -10,6 +10,7 @@ local RED = { 1.0, 0.25, 0.2 }
 local GREY = { 0.75, 0.75, 0.75 }
 
 local WIDTH = 250
+local MIN_SCALE, MAX_SCALE = 0.5, 3          -- same limits as the saved `scale` setting
 local frame
 
 local function spellIcon(name)
@@ -58,6 +59,50 @@ function Display.Create()
         local p, _, rp, x, y = self:GetPoint()
         if p then ns.db.point = { p, "UIParent", rp, x, y } end
     end)
+
+    -- Resize grip, bottom-right corner. Dragging it scales the whole panel; the top-left corner stays put.
+    local grip = CreateFrame("Button", nil, frame)
+    grip:SetSize(14, 14)
+    grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -1, 1)
+    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    grip:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" or ns.db.locked then return end
+        local s, left, top = frame:GetScale(), frame:GetLeft(), frame:GetTop()
+        if not (left and top) then return end
+        local fromLeft, fromTop = left * s, top * s          -- the fixed corner, in screen units
+        self:SetScript("OnUpdate", function()
+            -- OnUpdate has no error guard of its own, so this carries one (GOTCHAS: timers).
+            pcall(function()
+                local cx = GetCursorPosition() / UIParent:GetEffectiveScale()
+                local scale = math.max(MIN_SCALE, math.min(MAX_SCALE, (cx - fromLeft) / WIDTH))
+                scale = math.floor(scale * 100 + 0.5) / 100
+                frame:SetScale(scale)
+                frame:ClearAllPoints()
+                frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", fromLeft / scale, fromTop / scale)
+            end)
+        end)
+    end)
+    local function finish(self)
+        if not self:GetScript("OnUpdate") then return end
+        self:SetScript("OnUpdate", nil)
+        ns.db.scale = frame:GetScale()
+        local p, _, rp, x, y = frame:GetPoint()
+        if p then ns.db.point = { p, "UIParent", rp, x, y } end
+    end
+    grip:SetScript("OnMouseUp", finish)
+    grip:SetScript("OnHide", finish)
+    grip:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Resize the panel", 1, 1, 1)
+        GameTooltip:AddLine("Drag to make the panel bigger or smaller. Lock the panel position to hide this corner.", nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    grip:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    frame.grip = grip
+    grip:SetShown(not ns.db.locked)
 
     local p = ns.db.point
     frame:ClearAllPoints()
@@ -128,6 +173,11 @@ function Display.Update(core, lastName, verdict, note)
     frame.detail:SetText(string.format("Procs %d  Repeats %d  Streak %d%s",
         s.procs, s.repeats, s.streak, rate and string.format("  (%d%%)", math.floor(rate * 100 + 0.5)) or ""))
     fit()
+end
+
+-- The resize corner shows only while the panel is unlocked.
+function Display.ApplyLock()
+    if frame and frame.grip then frame.grip:SetShown(not ns.db.locked) end
 end
 
 function Display.SetShown(show)
