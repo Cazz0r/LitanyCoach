@@ -9,6 +9,9 @@ local lastVerdict
 local isPriest = false
 local errorShown = false
 
+-- The game hides some values from addons ("secret values"); comparing one raises an error.
+local function secret(v) return issecretvalue ~= nil and issecretvalue(v) end
+
 local function spellName(spellID)
     if C_Spell and C_Spell.GetSpellName then
         local n = C_Spell.GetSpellName(spellID)
@@ -74,17 +77,19 @@ end
 
 local function targetIsHostile(target)
     -- SENT gives the target's name. Treat the cast as hostile only if the current target is an
-    -- enemy whose name matches, so a friendly Penance is never ignored by mistake.
+    -- enemy whose name matches, so a friendly Penance is never ignored by mistake. When the game hides
+    -- the name, the attackable target is taken as the target of the cast.
     if UnitExists and UnitCanAttack and UnitExists("target") and UnitCanAttack("player", "target") then
-        if target == nil or target == "" then return true end
+        if target == nil or secret(target) or target == "" then return true end
         local tn = UnitName and UnitName("target")
+        if secret(tn) then return true end
         return tn ~= nil and tn == target
     end
     return false
 end
 
 local function onSent(unit, target, castGUID, spellID)
-    if unit ~= "player" or not active() then return end
+    if unit ~= "player" or not active() or secret(spellID) or secret(castGUID) then return end
     resolveHeals()
     local name = spellName(spellID)
     local verdict = core:OnSent(name, castGUID, GetTime(), targetIsHostile(target))
@@ -94,7 +99,7 @@ local function onSent(unit, target, castGUID, spellID)
 end
 
 local function onSucceeded(unit, castGUID, spellID)
-    if unit ~= "player" or not active() then return end
+    if unit ~= "player" or not active() or secret(spellID) or secret(castGUID) then return end
     local name = spellName(spellID)
     local verdict = core:OnSucceeded(name, castGUID, GetTime())
     if not verdict then return end
@@ -114,7 +119,7 @@ local function onSucceeded(unit, castGUID, spellID)
 end
 
 local function onStopped(unit, castGUID, spellID)
-    if unit ~= "player" then return end
+    if unit ~= "player" or secret(spellID) or secret(castGUID) then return end
     core:OnStopped(castGUID, spellName(spellID))
 end
 

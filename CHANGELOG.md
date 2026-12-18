@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+- Fixed an error ("attempt to compare local 'target' (a secret string value)") that could appear when casting a heal, because the game hides the cast target's name in some situations. The addon now skips what it cannot read instead of comparing it.
+- After updating from 0.2.6, the game may ask you to close and reopen it once. That is only the version number in the addon's file list changing, and nothing is wrong.
+
 ## 0.2.6
 - The racial heals Desperate Prayer and Divine Grace now count in your heal chain, so casting one between two of the same heal is not treated as a repeat.
 - Resize the panel by dragging its bottom-right corner. The corner only appears while the panel is unlocked, and the size is remembered.

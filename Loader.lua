@@ -16,7 +16,7 @@ local Loader = {}
 ns.Loader = Loader
 
 -- Keep in step with `## Version` in the TOC (a harness test enforces this).
-Loader.CODE_VERSION = "0.2.6"
+Loader.CODE_VERSION = "0.2.7"
 
 -- Every Lua file in the TOC, by the name it passes to Mark (a harness test enforces this).
 Loader.MANIFEST = { "Loader", "SavedVars", "Config", "Core", "Talents", "Alerts", "Display", "MinimapButton",
