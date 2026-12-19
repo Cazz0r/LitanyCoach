@@ -40,6 +40,7 @@ function Alerts.Warn(force)
     local db = ns.db
     if not db or (not db.sound and not force) then return false end
     local now = GetTime()
+    if issecretvalue and issecretvalue(now) then now = lastPlayed + (db.minInterval or 0) end   -- hidden clock: do not throttle
     if not force and (now - lastPlayed) < (db.minInterval or 0) then return false end
     lastPlayed = now
     return play(find(db.soundKey), db.channel or "Master")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.8
+- Hardened every event handler against values the game hides from addons (the cast's unit, IDs, spell name, the clock and your combat state), so none of them can raise an error. A hidden combat state counts as in combat, and a cast whose details are hidden is skipped.
+- After updating from 0.2.7, the game may ask you to close and reopen it once. That is only the version number in the addon's file list changing, and nothing is wrong.
+
 ## 0.2.7
 - Fixed an error ("attempt to compare local 'target' (a secret string value)") that could appear when casting a heal, because the game hides the cast target's name in some situations. The addon now skips what it cannot read instead of comparing it.
 - After updating from 0.2.6, the game may ask you to close and reopen it once. That is only the version number in the addon's file list changing, and nothing is wrong.

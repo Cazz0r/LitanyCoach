@@ -32,7 +32,9 @@ end
 -- Sounds follow the combat settings. The heal chain is tracked either way, so the first heal
 -- of a fight is judged against your last heal even if you healed out of combat.
 local function coachingAllowed()
-    if UnitAffectingCombat("player") then return ns.db.coachInCombat end
+    local inCombat = UnitAffectingCombat("player")
+    if secret(inCombat) then inCombat = true end        -- a hidden answer can only mean a fight
+    if inCombat then return ns.db.coachInCombat end
     return ns.db.coachOutOfCombat
 end
 
@@ -70,12 +72,12 @@ local function resolveHeals()
     local all = true
     for _, id in ipairs(ns.Core.HEAL_SPELL_IDS) do
         local name = spellName(id)
-        if name then core:AddHeal(name) else all = false end
+        if name and not secret(name) then core:AddHeal(name) else all = false end
     end
     healsResolved = all
 end
 
-local function targetIsHostile(target)
+local function rawTargetIsHostile(target)
     -- SENT gives the target's name. Treat the cast as hostile only if the current target is an
     -- enemy whose name matches, so a friendly Penance is never ignored by mistake. When the game hides
     -- the name, the attackable target is taken as the target of the cast.
@@ -88,20 +90,36 @@ local function targetIsHostile(target)
     return false
 end
 
+-- Anything the game refuses to let us read counts as "not hostile": the cast is judged as a heal.
+local function targetIsHostile(target)
+    local ok, hostile = pcall(rawTargetIsHostile, target)
+    return ok and hostile == true
+end
+
+-- True if any of these values is hidden from addons. Handlers run this on every event argument first.
+local function anySecret(...)
+    for i = 1, select("#", ...) do
+        if secret((select(i, ...))) then return true end
+    end
+    return false
+end
+
 local function onSent(unit, target, castGUID, spellID)
-    if unit ~= "player" or not active() or secret(spellID) or secret(castGUID) then return end
+    if anySecret(unit, castGUID, spellID) or unit ~= "player" or not active() then return end
     resolveHeals()
-    local name = spellName(spellID)
-    local verdict = core:OnSent(name, castGUID, GetTime(), targetIsHostile(target))
+    local name, now = spellName(spellID), GetTime()
+    if anySecret(name, now) then return end
+    local verdict = core:OnSent(name, castGUID, now, targetIsHostile(target))
     if verdict == "repeat" and ns.db.warnWhen == "sent" and coachingAllowed() then
         ns.Alerts.Warn()
     end
 end
 
 local function onSucceeded(unit, castGUID, spellID)
-    if unit ~= "player" or not active() or secret(spellID) or secret(castGUID) then return end
-    local name = spellName(spellID)
-    local verdict = core:OnSucceeded(name, castGUID, GetTime())
+    if anySecret(unit, castGUID, spellID) or unit ~= "player" or not active() then return end
+    local name, now = spellName(spellID), GetTime()
+    if anySecret(name, now) then return end
+    local verdict = core:OnSucceeded(name, castGUID, now)
     if not verdict then return end
     lastVerdict = verdict
     local best, life = ns.db.best, ns.db.lifetime
@@ -119,8 +137,10 @@ local function onSucceeded(unit, castGUID, spellID)
 end
 
 local function onStopped(unit, castGUID, spellID)
-    if unit ~= "player" or secret(spellID) or secret(castGUID) then return end
-    core:OnStopped(castGUID, spellName(spellID))
+    if anySecret(unit, castGUID, spellID) or unit ~= "player" then return end
+    local name = spellName(spellID)
+    if secret(name) then return end
+    core:OnStopped(castGUID, name)
 end
 
 -- Talent changes: re-read after a short pause (several events fire together on a spec swap).
@@ -167,7 +187,8 @@ frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:SetScript("OnEvent", function(self, event, ...)
     local ok, err = pcall(function(...)
         if event == "ADDON_LOADED" then
-            if (...) ~= ADDON then return end
+            local loaded = ...
+            if secret(loaded) or loaded ~= ADDON then return end
             ns.Loader.Report()
             ns.InitDB()
             core = ns.Core.New()
