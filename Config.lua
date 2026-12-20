@@ -28,6 +28,12 @@ ns.DB_SPEC = {
         enabled          = bool(true),
         coachInCombat    = bool(true),
         coachOutOfCombat = bool(false),   -- off by default
+        coachIn          = { type = "table", dropUnknown = true, fields = {   -- where the warning may play
+            world        = bool(true),    -- open world (not in an instance)
+            dungeon      = bool(true),
+            raid         = bool(true),
+            battleground = bool(true),
+        } },
         minimap          = { type = "table", dropUnknown = true, fields = {
             hide  = bool(false),
             angle = { type = "number", default = 215, min = 0, max = 360 },

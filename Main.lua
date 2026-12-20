@@ -31,7 +31,22 @@ end
 
 -- Sounds follow the combat settings. The heal chain is tracked either way, so the first heal
 -- of a fight is judged against your last heal even if you healed out of combat.
+-- Where you are: the game reports the instance type ("none" outdoors, "party" dungeons, "raid",
+-- "pvp" battlegrounds). A group state would not do: a battleground puts you in a raid group.
+-- Anything unreadable or unknown allows coaching.
+local function contentAllowed()
+    local ok, _, kind = pcall(IsInInstance)
+    if not ok or secret(kind) then return true end
+    local where = ns.db.coachIn
+    if kind == "none" then return where.world
+    elseif kind == "party" then return where.dungeon
+    elseif kind == "raid" then return where.raid
+    elseif kind == "pvp" then return where.battleground end
+    return true
+end
+
 local function coachingAllowed()
+    if not contentAllowed() then return false end
     local inCombat = UnitAffectingCombat("player")
     if secret(inCombat) then inCombat = true end        -- a hidden answer can only mean a fight
     if inCombat then return ns.db.coachInCombat end

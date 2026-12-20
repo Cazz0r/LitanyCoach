@@ -207,9 +207,10 @@ local function build()
     end
 
     -- A checkbox with its label; the label is part of the click target and the tooltip area.
-    local function check(label, key, after, x, help)
+    -- rowY puts it on a row that is already taken (to sit beside another checkbox).
+    local function check(label, key, after, x, help, rowY)
         local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-        cb:SetPoint("TOPLEFT", panel, "TOPLEFT", x or 14, nextY(26))
+        cb:SetPoint("TOPLEFT", panel, "TOPLEFT", x or 14, rowY or nextY(26))
         local text = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         text:SetPoint("LEFT", cb, "RIGHT", 4, 0)
         text:SetText(label)
@@ -269,10 +270,43 @@ local function build()
     refreshers[#refreshers + 1] = function() status:SetText("Litany of Light: " .. ns.Talents.Describe() .. ". Coaching only runs while it is learned, and is checked again on every spec or talent change.") end
 
     header("When to coach")
-    check("Coach in combat", "coachInCombat", nil, nil,
-        "Play the warning and the chime while you are in combat.")
-    check("Coach out of combat", "coachOutOfCombat", nil, nil,
-        "Also play them out of combat. Your heals are tracked either way, so this only changes whether you hear anything. Off by default.")
+    -- The two rows below share one set of columns: a label at the left, the boxes from x = 90.
+    local combatRow = nextY(26)
+    local coachLead = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    coachLead:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, combatRow - 6)
+    coachLead:SetText("Coach")
+    check("In combat", "coachInCombat", nil, 90,
+        "Play the warning and the chime while you are in combat.", combatRow)
+    check("Out of combat", "coachOutOfCombat", nil, 215,
+        "Also play them out of combat. Your heals are tracked either way, so this only changes whether you hear anything. Off by default.", combatRow)
+
+    -- One row of four checkboxes: where the warning may play.
+    do
+        local rowY = nextY(26)
+        local lead = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        lead:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, rowY - 6)
+        lead:SetText("Coach in")
+        local places = {
+            { "world", "Open world", 90, "Anywhere outside a dungeon, raid or battleground." },
+            { "dungeon", "Dungeons", 215, "Five-player dungeons." },
+            { "raid", "Raids", 325, "Raid instances, such as Onyxia's Lair." },
+            { "battleground", "Battlegrounds", 410, "Battlegrounds. Being in a raid group there does not count as a raid." },
+        }
+        for _, p in ipairs(places) do
+            local field = p[1]
+            local cb = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+            cb:SetPoint("TOPLEFT", panel, "TOPLEFT", p[3], rowY)
+            local text = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+            text:SetPoint("LEFT", cb, "RIGHT", 4, 0)
+            text:SetText(p[2])
+            cb.label = text
+            if cb.SetHitRectInsets then cb:SetHitRectInsets(0, -((text:GetStringWidth() or 0) + 6), 0, 0) end
+            cb:SetScript("OnClick", function(self) ns.db.coachIn[field] = self:GetChecked() and true or false end)
+            tip(cb, "Coach in " .. p[2]:lower(), p[4] .. " Untick to stay silent there. Your heals are still tracked.")
+            refreshers[#refreshers + 1] = function() cb:SetChecked(ns.db.coachIn[field] and true or false) end
+            panel["coachIn_" .. field] = cb
+        end
+    end
 
     -- Greys a control (and its label) out when the option it depends on is off.
     local function greyUnless(on, ctl, label)

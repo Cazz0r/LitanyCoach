@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.9
+- New "Coach in" row on the settings page: untick Open world, Dungeons, Raids or Battlegrounds to keep the warning quiet there. Everything is ticked by default, and your heals are still tracked in the places you untick.
+- The "When to coach" section is laid out in two aligned rows: In combat and Out of combat, then the places.
+- After updating from 0.2.8, the game may ask you to close and reopen it once. That is only the version number in the addon's file list changing, and nothing is wrong.
+
 ## 0.2.8
 - Hardened every event handler against values the game hides from addons (the cast's unit, IDs, spell name, the clock and your combat state), so none of them can raise an error. A hidden combat state counts as in combat, and a cast whose details are hidden is skipped.
 - After updating from 0.2.7, the game may ask you to close and reopen it once. That is only the version number in the addon's file list changing, and nothing is wrong.
