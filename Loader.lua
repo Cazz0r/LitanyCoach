@@ -16,7 +16,7 @@ local Loader = {}
 ns.Loader = Loader
 
 -- Keep in step with `## Version` in the TOC (a harness test enforces this).
-Loader.CODE_VERSION = "0.2.9"
+Loader.CODE_VERSION = "0.2.10"
 
 -- Every Lua file in the TOC, by the name it passes to Mark (a harness test enforces this).
 Loader.MANIFEST = { "Loader", "SavedVars", "Config", "Core", "Talents", "Alerts", "Display", "MinimapButton",
@@ -33,11 +33,8 @@ end
 -- Returns a list of problems (empty when healthy).
 function Loader.Check()
     local problems = {}
-    local toc = tocVersion()
-    if toc and toc ~= Loader.CODE_VERSION then
-        problems[#problems + 1] = string.format(
-            "the addon was updated while the game was open (the game still thinks it is version %s, but the new version is %s)", toc, Loader.CODE_VERSION)
-    end
+    -- A different version number in the TOC is not a problem by itself: the game reads the TOC only
+    -- at startup, and if every file in the manifest has loaded the running code is complete.
     local missing = {}
     for _, name in ipairs(Loader.MANIFEST) do
         if not loaded[name] then missing[#missing + 1] = name end

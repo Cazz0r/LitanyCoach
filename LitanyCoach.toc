@@ -3,7 +3,7 @@
 ## Notes: Audible alerts for Litany of Light on World of Warcraft Forever. Warns you when you repeat your last heal, so you keep the mana coming.
 ## Author: Cazz0r
 ## X-License: All Rights Reserved
-## Version: 0.2.9
+## Version: 0.2.10
 ## IconTexture: 134943
 ## SavedVariables: LitanyCoachDB
 ## Category: Combat

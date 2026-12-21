@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.10
+- The About window now points to the comments on the Litany Coach page on CurseForge for bug reports, comments and feature requests.
+- After an update, the addon no longer tells you to close and reopen the game when only the version number changed. It still does when a new part of the addon could not load, which is the case that needs it.
+
 ## 0.2.9
 - New "Coach in" row on the settings page: untick Open world, Dungeons, Raids or Battlegrounds to keep the warning quiet there. Everything is ticked by default, and your heals are still tracked in the places you untick.
 - The "When to coach" section is laid out in two aligned rows: In combat and Out of combat, then the places.
